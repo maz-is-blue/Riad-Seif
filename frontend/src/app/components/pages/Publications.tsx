@@ -277,15 +277,17 @@ export default function Publications({ lang, content }) {
           ))}
         </div>
 
-        <motion.div className="text-center mt-16" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
-          <motion.button
-            className="px-8 py-4 bg-white/10 hover:bg-[#f7c20e] text-white hover:text-[#1c3944] border-2 border-white/20 hover:border-[#f7c20e] rounded-lg font-bold transition-all"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {lang === 'ar' ? 'تحميل المزيد' : 'Load More'}
-          </motion.button>
-        </motion.div>
+        {filteredPublications.length > 0 && (
+          <motion.div className="text-center mt-16" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}>
+            <motion.button
+              className="px-8 py-4 bg-white/10 hover:bg-[#f7c20e] text-white hover:text-[#1c3944] border-2 border-white/20 hover:border-[#f7c20e] rounded-lg font-bold transition-all"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {lang === 'ar' ? 'تحميل المزيد' : 'Load More'}
+            </motion.button>
+          </motion.div>
+        )}
       </div>
 
       {selectedPublication ? (

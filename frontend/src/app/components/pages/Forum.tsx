@@ -209,21 +209,22 @@ export default function Forum({ lang, content }) {
              transition={{ delay: 0.5 }}
            >
              {[
-               { label: lang === 'ar' ? 'التاريخ' : 'History', icon: Calendar },
-               { label: lang === 'ar' ? 'الجلسات' : 'Sessions', icon: MessageSquare },
-               { label: lang === 'ar' ? 'الفعاليات' : 'Events', icon: Users },
-               { label: lang === 'ar' ? 'الذاكرة' : 'Memory', icon: Camera },
-               { label: lang === 'ar' ? 'الأرشيف' : 'Archive', icon: FileText },
-               { label: lang === 'ar' ? 'الإدارة' : 'Management', icon: UserCheck }
-             ].map((tab, idx) => (
+               { id: 0, label: lang === 'ar' ? 'التاريخ' : 'History', icon: Calendar, visible: true },
+               { id: 1, label: lang === 'ar' ? 'الجلسات' : 'Sessions', icon: MessageSquare, visible: true },
+               // Events/Archive tabs are hidden while they have no items; they appear automatically once content exists.
+               { id: 2, label: lang === 'ar' ? 'الفعاليات' : 'Events', icon: Users, visible: apiEvents.length > 0 },
+               { id: 3, label: lang === 'ar' ? 'الذاكرة' : 'Memory', icon: Camera, visible: true },
+               { id: 4, label: lang === 'ar' ? 'الأرشيف' : 'Archive', icon: FileText, visible: apiArchive.length > 0 },
+               { id: 5, label: lang === 'ar' ? 'الإدارة' : 'Management', icon: UserCheck, visible: true }
+             ].filter((tab) => tab.visible).map((tab) => (
                <motion.button
-                 key={idx}
+                 key={tab.id}
                  className={`px-5 py-3 rounded-lg font-semibold transition-all ${
-                   activeTab === idx
+                   activeTab === tab.id
                      ? 'bg-[#1c3944] text-white shadow-lg'
                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                  }`}
-                 onClick={() => setActiveTab(idx)}
+                 onClick={() => setActiveTab(tab.id)}
                  whileHover={{ scale: 1.05 }}
                  whileTap={{ scale: 0.95 }}
                >

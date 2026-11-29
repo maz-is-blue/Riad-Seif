@@ -4,6 +4,8 @@ import { motion } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { fetchNewsUpdates, type NewsUpdate } from '../../utils/api';
 import RichText from '../RichText';
+import { SHOW_PUBLICATIONS } from '../../config/features';
+import { unsplashSrcSet } from '../../utils/images';
 
 export default function Home({ lang, content }) {
   const t = content[lang];
@@ -208,6 +210,16 @@ export default function Home({ lang, content }) {
         image: null,
       }));
 
+  // Stats shown in the About section. Claims that could not be substantiated
+  // (years of work, partner counts) are never rendered, even if present in CMS content.
+  const REMOVED_STAT = /سنوات من العمل|years of work|شريك|شركاء|partners/i;
+  const defaultAboutStats = [
+    { value: lang === 'ar' ? '+500' : '500+', label: lang === 'ar' ? 'مستفيد' : 'Beneficiaries' },
+    { value: lang === 'ar' ? '+50' : '50+', label: lang === 'ar' ? 'برنامج تدريبي' : 'Training Programs' },
+  ];
+  const aboutStats = (Array.isArray(aboutFoundationSection?.stats) ? aboutFoundationSection.stats : defaultAboutStats)
+    .filter((stat) => stat && !REMOVED_STAT.test(`${stat.label ?? ''}`) && !/^\+?15\+?$/.test(`${stat.value ?? ''}`.trim()));
+
   const visibleNewsCards = normalizedNewsCards.length <= 3
     ? normalizedNewsCards
     : [0, 1, 2].map((offset) => normalizedNewsCards[(newsStartIndex + offset) % normalizedNewsCards.length]);
@@ -294,8 +306,12 @@ export default function Home({ lang, content }) {
             >
               <img
                 src={slide.image}
+                srcSet={unsplashSrcSet(slide.image)}
+                sizes="100vw"
                 alt={lang === 'ar' ? slide.titleAr : slide.titleEn}
                 className="w-full h-full object-cover"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
               />
             </motion.div>
           ))}
@@ -320,6 +336,14 @@ export default function Home({ lang, content }) {
         {/* Hero Content */}
         <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-8 flex items-start pt-24 sm:pt-28 lg:pt-40" style={{ height: '92vh' }}>
           <div className="relative w-full lg:w-2/3 xl:w-3/5">
+            {/* Dark gradient behind the slide text only, for readability over bright images */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-x-4 -inset-y-6 rounded-2xl pointer-events-none"
+              style={{
+                background: `linear-gradient(to ${isRTL ? 'left' : 'right'}, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0) 100%)`,
+              }}
+            />
             {slides.map((slide, index) => (
               <motion.div
                 key={index}
@@ -444,12 +468,14 @@ export default function Home({ lang, content }) {
               />
               <RichText as="p" value={t.home.newsSection.subtitle} className="text-slate-600 text-lg" />
             </div>
-            <Link href="/publications">
-              <span className={`hidden md:flex items-center gap-2 text-[#1c3944] hover:text-[#f7c20e] transition-colors text-sm font-semibold cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}>
-                {t.publications.access.title}
-                {isRTL ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-              </span>
-            </Link>
+            {SHOW_PUBLICATIONS && (
+              <Link href="/publications">
+                <span className={`hidden md:flex items-center gap-2 text-[#1c3944] hover:text-[#f7c20e] transition-colors text-sm font-semibold cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  {t.publications.access.title}
+                  {isRTL ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+                </span>
+              </Link>
+            )}
           </div>
 
           <div className="mb-4 flex items-center justify-between">
@@ -759,6 +785,10 @@ export default function Home({ lang, content }) {
                   <img 
                     src={centerSection?.image ?? "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"}
                     alt={lang === 'ar' ? 'مركز حقوق النسان' : 'Human Rights Center'}
+                    srcSet={unsplashSrcSet(centerSection?.image ?? "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080")}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover opacity-80"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1c3944] via-transparent to-transparent"></div>
@@ -837,7 +867,7 @@ export default function Home({ lang, content }) {
                   <div className="w-12 h-12 bg-[#f7c20e] rounded-full flex items-center justify-center">
                     <Landmark className="text-[#1c3944]" size={22} />
                   </div>
-                  <span className="text-white font-medium">{lang === 'ar' ? 'الديموقراطية' : 'Democracy'}</span>
+                  <span className="text-white font-medium">{lang === 'ar' ? 'الديمقراطية' : 'Democracy'}</span>
                 </div>
                 <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                   <div className="w-12 h-12 bg-[#f7c20e] rounded-full flex items-center justify-center">
@@ -866,50 +896,16 @@ export default function Home({ lang, content }) {
               className={`relative ${isRTL ? 'lg:order-1' : ''}`}
             >
               <div className="grid grid-cols-2 gap-4">
-                <motion.div 
-                  whileHover={{ y: -5 }}
-                  className="bg-white bg-opacity-10 backdrop-blur-sm p-6 rounded-lg border border-white border-opacity-10"
-                >
-                  <div className="text-4xl font-bold text-[#f7c20e] mb-2">
-                    {aboutFoundationSection?.stats?.[0]?.value ?? '15+'}
-                  </div>
-                  <div className="text-slate-300 text-sm">
-                    {aboutFoundationSection?.stats?.[0]?.label ?? (lang === 'ar' ? 'سنوات من العمل' : 'Years of Work')}
-                  </div>
-                </motion.div>
-                <motion.div 
-                  whileHover={{ y: -5 }}
-                  className="bg-white bg-opacity-10 backdrop-blur-sm p-6 rounded-lg border border-white border-opacity-10 mt-8"
-                >
-                  <div className="text-4xl font-bold text-[#f7c20e] mb-2">
-                    {aboutFoundationSection?.stats?.[1]?.value ?? '500+'}
-                  </div>
-                  <div className="text-slate-300 text-sm">
-                    {aboutFoundationSection?.stats?.[1]?.label ?? (lang === 'ar' ? 'مستفيد' : 'Beneficiaries')}
-                  </div>
-                </motion.div>
-                <motion.div 
-                  whileHover={{ y: -5 }}
-                  className="bg-white bg-opacity-10 backdrop-blur-sm p-6 rounded-lg border border-white border-opacity-10"
-                >
-                  <div className="text-4xl font-bold text-[#f7c20e] mb-2">
-                    {aboutFoundationSection?.stats?.[2]?.value ?? '50+'}
-                  </div>
-                  <div className="text-slate-300 text-sm">
-                    {aboutFoundationSection?.stats?.[2]?.label ?? (lang === 'ar' ? 'برنامج تدريبي' : 'Training Programs')}
-                  </div>
-                </motion.div>
-                <motion.div 
-                  whileHover={{ y: -5 }}
-                  className="bg-white bg-opacity-10 backdrop-blur-sm p-6 rounded-lg border border-white border-opacity-10 mt-8"
-                >
-                  <div className="text-4xl font-bold text-[#f7c20e] mb-2">
-                    {aboutFoundationSection?.stats?.[3]?.value ?? '100+'}
-                  </div>
-                  <div className="text-slate-300 text-sm">
-                    {aboutFoundationSection?.stats?.[3]?.label ?? (lang === 'ar' ? 'شريك' : 'Partners')}
-                  </div>
-                </motion.div>
+                {aboutStats.map((stat, index) => (
+                  <motion.div
+                    key={`${stat.value}-${stat.label}`}
+                    whileHover={{ y: -5 }}
+                    className={`bg-white bg-opacity-10 backdrop-blur-sm p-6 rounded-lg border border-white border-opacity-10 ${index % 2 === 1 ? 'mt-8' : ''}`}
+                  >
+                    <div className="text-4xl font-bold text-[#f7c20e] mb-2">{stat.value}</div>
+                    <div className="text-slate-300 text-sm">{stat.label}</div>
+                  </motion.div>
+                ))}
               </div>
             </motion.div>
           </div>

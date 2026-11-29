@@ -9,13 +9,12 @@ const fallbackCenterData = {
     features: [
       { title: 'Specialized Curriculum', desc: 'Training programs tailored to Syrian context', color: '#f7c20e' },
       { title: 'Local Experts', desc: 'Experienced trainers and advisors', color: '#1c3944' },
-      { title: 'Certified Programs', desc: 'Internationally recognized certificates', color: '#2c1d5f' },
+      { title: 'Certified Programs', desc: 'Attendance certificates', color: '#2c1d5f' },
       { title: 'Practical Application', desc: 'Real-world exercises and case studies', color: '#0d9488' },
     ],
     stats: [
       { value: '500+', label: 'Trainees' },
       { value: '50+', label: 'Programs' },
-      { value: '100%', label: 'Satisfaction' },
     ],
     curriculumItems: [
       {
@@ -52,13 +51,12 @@ const fallbackCenterData = {
     features: [
       { title: 'مناهج متخصصة', desc: 'برامج تدريبية مصممة للسياق السوري', color: '#f7c20e' },
       { title: 'خبراء محليون', desc: 'مدربون ومستشارون من ذوي الخبرة', color: '#1c3944' },
-      { title: 'شهادات معتمدة', desc: 'شهادات معترف بها دولياً', color: '#2c1d5f' },
+      { title: 'شهادات معتمدة', desc: 'شهادات حضور', color: '#2c1d5f' },
       { title: 'تطبيق عملي', desc: 'تمارين وحالات دراسية واقعية', color: '#0d9488' },
     ],
     stats: [
       { value: '500+', label: 'متدرب' },
       { value: '50+', label: 'برنامج' },
-      { value: '100%', label: 'رضا المتدربين' },
     ],
     curriculumItems: [
       {
@@ -114,7 +112,11 @@ export default function Center({ lang, content }) {
           icon: iconSet[idx % iconSet.length],
         }));
 
-  const stats =
+  // The "100%" trainee-satisfaction claim is never rendered, even if present in CMS content.
+  const isRemovedStat = (stat: any) =>
+    `${stat?.value ?? ''}`.trim() === '100%' && /satisf|رضا/i.test(`${stat?.label ?? ''}`);
+
+  const stats = (
     Array.isArray(t?.center?.stats) && t.center.stats.length > 0
       ? t.center.stats.map((stat: any, idx: number) => ({
           value: stat?.value ?? '',
@@ -124,7 +126,8 @@ export default function Center({ lang, content }) {
       : localeFallback.stats.map((stat, idx) => ({
           ...stat,
           delay: 0.2 + idx * 0.2,
-        }));
+        }))
+  ).filter((stat) => !isRemovedStat(stat));
 
   const trainingPrograms =
     Array.isArray(t?.center?.curriculum?.items) && t.center.curriculum.items.length > 0
@@ -210,7 +213,7 @@ export default function Center({ lang, content }) {
        {/* Stats Section */}
        <div className="bg-white py-16 border-b border-slate-200">
          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-           <div className="grid md:grid-cols-3 gap-8">
+           <div className={`grid gap-8 ${stats.length === 2 ? 'md:grid-cols-2 max-w-3xl mx-auto' : 'md:grid-cols-3'}`}>
              {stats.map((stat, idx) => (
                <motion.div
                  key={idx}

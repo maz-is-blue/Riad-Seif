@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
+import { SHOW_PUBLICATIONS } from '../config/features';
 import { Menu, X, Mail, Phone, MapPin, Facebook, Linkedin, Instagram, Globe, Youtube } from 'lucide-react';
 import { motion } from "motion/react";
 import { Link, useLocation } from "wouter";
 import logo from "../../assets/logo.png";
 import logoWhite from "../../assets/logo white.png";
+import logo640 from "../../assets/logo-640.webp";
+import logo960 from "../../assets/logo-960.webp";
+import logoWhite640 from "../../assets/logo-white-640.webp";
+import logoWhite960 from "../../assets/logo-white-960.webp";
 
 function XLogoIcon({ className = "", size = 20 }) {
   return (
@@ -36,7 +41,7 @@ export default function Layout({ children, lang, setLang, content }) {
     { label: t.nav.founder, href: '/founder' },
     { label: t.nav.center, href: '/center' },
     { label: t.nav.forum, href: '/forum' },
-    { label: t.nav.publications, href: '/publications' },
+    ...(SHOW_PUBLICATIONS ? [{ label: t.nav.publications, href: '/publications' }] : []),
     { label: t.nav.contact, href: '/contact' }
   ];
 
@@ -59,11 +64,15 @@ export default function Layout({ children, lang, setLang, content }) {
               aria-label="Riad Seif Foundation"
               className={`flex items-center cursor-pointer ${lang === 'en' ? 'w-[320px]' : 'w-[300px]'}`}
             >
-              <img
-                src={logo}
-                alt="Riad Seif Foundation logo"
-                className="h-24 w-auto object-contain"
-              />
+              <picture>
+                <source type="image/webp" srcSet={`${logo640} 640w, ${logo960} 960w`} sizes="230px" />
+                <img
+                  src={logo}
+                  alt="Riad Seif Foundation logo"
+                  className="h-24 w-auto object-contain"
+                  decoding="async"
+                />
+              </picture>
             </Link>
 
             {/* Desktop Nav */}
@@ -151,11 +160,16 @@ export default function Layout({ children, lang, setLang, content }) {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-12 mb-12">
             <div className="col-span-1 md:col-span-1">
-              <img
-                src={logoWhite}
-                alt="Riad Seif Foundation logo"
-                className="h-20 w-auto object-contain mb-6"
-              />
+              <picture>
+                <source type="image/webp" srcSet={`${logoWhite640} 640w, ${logoWhite960} 960w`} sizes="190px" />
+                <img
+                  src={logoWhite}
+                  alt="Riad Seif Foundation logo"
+                  className="h-20 w-auto object-contain mb-6"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
               <div className="text-sm leading-relaxed mb-6">
                 {t.footer.desc}
               </div>
@@ -224,7 +238,7 @@ export default function Layout({ children, lang, setLang, content }) {
             <div>
               <h4 className={`text-white ${t.serif} text-lg mb-6`}>{t.footer.resTitle}</h4>
               <ul className="space-y-3 text-sm">
-                <li><Link href="/publications"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.publications}</span></Link></li>
+                {SHOW_PUBLICATIONS && <li><Link href="/publications"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.publications}</span></Link></li>}
                 <li><Link href="/contact"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.contact}</span></Link></li>
                 <li><Link href="/join-us"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{lang === 'ar' ? 'انضم إلينا' : 'Join Us'}</span></Link></li>
               </ul>
@@ -250,7 +264,7 @@ export default function Layout({ children, lang, setLang, content }) {
           </div>
           
           <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs uppercase tracking-widest">
-            <div>&copy; 2024 {isRTL ? 'مؤسسة رياض سيف' : 'Riad Seif Foundation'}. {t.topBar.rights}</div>
+            <div>&copy; 2025 {isRTL ? 'مؤسسة رياض سيف' : 'Riad Seif Foundation'}. {t.topBar.rights}</div>
             <div className="flex gap-8">
               <button
                 type="button"

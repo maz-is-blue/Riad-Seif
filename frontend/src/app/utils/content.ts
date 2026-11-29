@@ -121,10 +121,8 @@ export const content = {
             title: "About the Foundation",
             description: "The Riad Seif Foundation for Human Rights is a non-governmental, non-profit organization founded to honor the legacy of activist Riad Seif. We work to promote democracy, justice, and human rights in Syria through training programs and dialogue initiatives.",
             stats: [
-                { value: "15+", label: "Years of Work" },
                 { value: "500+", label: "Beneficiaries" },
                 { value: "50+", label: "Training Programs" },
-                { value: "100+", label: "Partners" }
             ],
             cta: "Discover More"
         },
@@ -318,12 +316,11 @@ export const content = {
       stats: [
           { value: "500+", label: "Trainees" },
           { value: "50+", label: "Programs" },
-          { value: "100%", label: "Satisfaction" }
       ],
       features: [
           { title: "Specialized Curriculum", desc: "Training programs tailored to Syrian context", color: "#f7c20e" },
           { title: "Local Experts", desc: "Experienced trainers and advisors", color: "#1c3944" },
-          { title: "Certified Programs", desc: "Internationally recognized certificates", color: "#2c1d5f" },
+          { title: "Certified Programs", desc: "Attendance certificates", color: "#2c1d5f" },
           { title: "Practical Application", desc: "Real-world exercises and case studies", color: "#0d9488" }
       ],
       curriculum: {
@@ -378,7 +375,7 @@ export const content = {
       },
       activities: {
           title: "Current Sessions",
-          text: "Monthly sessions convening diverse voices—activists, leaders, citizens—to discuss justice, governance, and inclusion. The goal is to encourage open debate and rebuild trust among Syrians."
+          text: "Regular sessions convening diverse voices—activists, leaders, citizens—to discuss justice, governance, and inclusion. The goal is to encourage open debate and rebuild trust among Syrians."
       },
       events: {
           title: "Upcoming Events",
@@ -601,10 +598,8 @@ export const content = {
             title: "عن المؤسسة",
             description: "مؤسسة رياض سيف لحقوق الإنسان هي منظمة غير حكومية وغير ربحية تأسست لتكريم إرث المناضل رياض سيف. نعمل على تعزيز الديمقراطية والعدالة وحقوق الإنسان في سوريا من خلال برامج تدريبية ومبادرات حوارية.",
             stats: [
-                { value: "+15", label: "سنوات من العمل" },
                 { value: "+500", label: "مستفيد" },
                 { value: "+50", label: "برنامج تدريبي" },
-                { value: "+100", label: "شريك" }
             ],
             cta: "اكتشف المزيد"
         },
@@ -798,12 +793,11 @@ export const content = {
       stats: [
           { value: "500+", label: "متدرب" },
           { value: "50+", label: "برنامج" },
-          { value: "100%", label: "رضا المتدربين" }
       ],
       features: [
           { title: "مناهج متخصصة", desc: "برامج تدريبية مصممة للسياق السوري", color: "#f7c20e" },
           { title: "خبراء محليون", desc: "مدربون ومستشارون من ذوي الخبرة", color: "#1c3944" },
-          { title: "شهادات معتمدة", desc: "شهادات معترف بها دولياً", color: "#2c1d5f" },
+          { title: "شهادات معتمدة", desc: "شهادات حضور", color: "#2c1d5f" },
           { title: "تطبيق عملي", desc: "تمارين وحالات دراسية واقعية", color: "#0d9488" }
       ],
       curriculum: {
@@ -858,7 +852,7 @@ export const content = {
       },
       activities: {
           title: "الجلسات الحالية",
-          text: "جلسات شهرية تجمع أصواتاً متنوعة - نشطاء، قادة، مواطنين - لمناقشة العدالة والحوكمة والشمول. الهدف هو تشجيع النقاش المفتوح وإعادة بناء الثقة بين السوريين."
+          text: "جلسات دورية تجمع أصواتاً متنوعة - نشطاء، قادة، مواطنين - لمناقشة العدالة والحوكمة والشمول. الهدف هو تشجيع النقاش المفتوح وإعادة بناء الثقة بين السوريين."
       },
       events: {
           title: "الفعاليات القادمة",
