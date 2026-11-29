@@ -98,6 +98,11 @@ function LocalizedApp({ lang, siteContent, onContentUpdate }: {
   const props = { lang, content: siteContent };
   const seoPath = pagePath === '/' ? '' : pagePath.replace(/\/+$/, '');
 
+  // Start every page at the top when navigating (a client-side router keeps the old scroll position).
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pagePath, lang]);
+
   return (
     <Layout lang={lang} setLang={setLang} content={siteContent}>
       <Seo content={siteContent} lang={lang} pagePath={seoPath} />
