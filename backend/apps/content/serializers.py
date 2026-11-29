@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.conf import settings
 from urllib.parse import urlparse, unquote
-from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job
+from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job, SocialPost
 
 
 def _media_url_to_relative_path(value: str | None):
@@ -240,3 +240,23 @@ class AdminJobSerializer(serializers.ModelSerializer):
         model = Job
         fields = '__all__'
 
+
+
+class SocialPostSerializer(serializers.ModelSerializer):
+    """Social post link; the link must belong to the selected platform."""
+
+    class Meta:
+        model = SocialPost
+        fields = ["id", "platform", "post_url", "order", "is_published"]
+
+    def validate(self, attrs):
+        platform = attrs.get("platform", getattr(self.instance, "platform", None))
+        url = attrs.get("post_url", getattr(self.instance, "post_url", ""))
+        host = (urlparse(url).hostname or "").lower()
+        allowed = {
+            "instagram": ("instagram.com",),
+            "facebook": ("facebook.com", "fb.com", "fb.watch", "fb.me"),
+        }.get(platform, ())
+        if not any(host == h or host.endswith("." + h) for h in allowed):
+            raise serializers.ValidationError({"post_url": "The link does not match the selected platform."})
+        return attrs

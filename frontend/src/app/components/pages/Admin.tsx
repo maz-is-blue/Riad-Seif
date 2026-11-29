@@ -31,6 +31,9 @@ import {
   adminListSessions,
   adminUpsertSession,
   adminDeleteSession,
+  adminListSocialPosts,
+  adminUpsertSocialPost,
+  adminDeleteSocialPost,
 } from "../../utils/api";
 import { type SiteContent } from "../../utils/contentStore";
 
@@ -70,7 +73,8 @@ type ResourceKey =
   | "events"
   | "memory"
   | "archive"
-  | "sessions";
+  | "sessions"
+  | "social";
 
 const resourceConfigs: Record<ResourceKey, ResourceConfig> = {
   news: {
@@ -331,6 +335,28 @@ const resourceConfigs: Record<ResourceKey, ResourceConfig> = {
       order: 0,
       is_published: true,
     },
+  },
+  social: {
+    title: { en: "Social Media Posts (Home)", ar: "منشورات التواصل الاجتماعي (الرئيسية)" },
+    fields: [
+      {
+        name: "platform",
+        label: { en: "Platform", ar: "المنصة" },
+        type: "select",
+        options: [
+          { value: "instagram", label: { en: "Instagram", ar: "إنستغرام" } },
+          { value: "facebook", label: { en: "Facebook", ar: "فيسبوك" } },
+        ],
+      },
+      { name: "post_url", label: { en: "Post link", ar: "رابط المنشور" } },
+      { name: "order", label: { en: "Order", ar: "الترتيب" }, type: "number" },
+      { name: "is_published", label: { en: "Published", ar: "منشور" }, type: "checkbox" },
+    ],
+    list: adminListSocialPosts,
+    upsert: adminUpsertSocialPost,
+    remove: adminDeleteSocialPost,
+    summary: (item) => `${item.platform === "instagram" ? "Instagram" : "Facebook"} - ${item.post_url}`,
+    initial: { platform: "instagram", post_url: "", order: 0, is_published: true },
   },
 };
 

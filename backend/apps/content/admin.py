@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job
+from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job, SocialPost
 
 
 @admin.register(SiteSettings)
@@ -148,3 +148,9 @@ class JobAdmin(admin.ModelAdmin):
         }),
     )
 
+
+
+@admin.register(SocialPost)
+class SocialPostAdmin(admin.ModelAdmin):
+    list_display = ["platform", "post_url", "order", "is_published"]
+    list_filter = ["platform", "is_published"]

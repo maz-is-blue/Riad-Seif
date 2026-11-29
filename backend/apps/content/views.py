@@ -5,8 +5,11 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.conf import settings
 from django.core.files.storage import default_storage
+from django.http import Http404, HttpResponse
+from django.utils.html import escape, strip_tags
+from pathlib import Path
 import re
-from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job
+from .models import SiteSettings, PageContent, TeamMember, NewsUpdate, SiteContentBlob, Job, SocialPost
 from .permissions import AdminSectionPermission, has_permission, has_any_edit_permission
 from .serializers import (
     SiteSettingsSerializer,
@@ -17,6 +20,7 @@ from .serializers import (
     SiteContentBlobSerializer,
     JobSerializer,
     AdminJobSerializer,
+    SocialPostSerializer,
 )
 
 SHARED_MEDIA_KEY_RE = re.compile(
@@ -209,3 +213,82 @@ class AdminJobViewSet(viewsets.ModelViewSet):
     serializer_class = AdminJobSerializer
     permission_classes = [AdminSectionPermission.for_resource("jobs")]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+
+class SocialPostViewSet(viewsets.ReadOnlyModelViewSet):
+    """Public: published social posts for the home page."""
+
+    queryset = SocialPost.objects.filter(is_published=True)
+    serializer_class = SocialPostSerializer
+    pagination_class = None
+
+
+class AdminSocialPostViewSet(viewsets.ModelViewSet):
+    """Admin CRUD for social posts."""
+
+    queryset = SocialPost.objects.all()
+    serializer_class = SocialPostSerializer
+    permission_classes = [AdminSectionPermission.for_resource("social")]
+    pagination_class = None
+
+
+def _site_base(request):
+    configured = getattr(settings, "SITE_URL", "")
+    if configured:
+        return configured.rstrip("/")
+    scheme = request.META.get("HTTP_X_FORWARDED_PROTO") or request.scheme
+    return f"{scheme}://{request.get_host()}"
+
+
+def news_page(request, lang, pk):
+    """Serve the single-page app for /<lang>/news/<id> with that news item's share-preview tags.
+
+    WhatsApp, Facebook and X read the tags from the HTML and do not run JavaScript, so the
+    title, description and image of the shared item have to be in the served page.
+    """
+    if lang not in ("ar", "en"):
+        raise Http404
+    index_path = Path(settings.FRONTEND_DIST) / "index.html"
+    try:
+        html = index_path.read_text(encoding="utf-8")
+    except OSError:
+        raise Http404
+
+    item = NewsUpdate.objects.filter(pk=pk, is_published=True).first()
+    if item:
+        base = _site_base(request)
+        title = (item.title_ar or item.title_en) if lang == "ar" else (item.title_en or item.title_ar)
+        summary = (item.summary_ar or item.summary_en) if lang == "ar" else (item.summary_en or item.summary_ar)
+        title = re.sub(r"\s+", " ", strip_tags(title or "")).strip()
+        description = re.sub(r"\s+", " ", strip_tags(summary or "")).strip()
+        if len(description) > 200:
+            description = description[:200].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+        image = f"{base}{item.image.url}" if item.image else f"{base}/og-image.png"
+        url = f"{base}/{lang}/news/{item.pk}"
+        other = "en" if lang == "ar" else "ar"
+        e = escape
+        tags = [
+            f'<meta name="description" content="{e(description)}" />' if description else "",
+            f'<link rel="canonical" href="{e(url)}" />',
+            f'<link rel="alternate" hreflang="{lang}" href="{e(url)}" />',
+            f'<link rel="alternate" hreflang="{other}" href="{e(base)}/{other}/news/{item.pk}" />',
+            '<meta property="og:type" content="article" />',
+            f'<meta property="og:title" content="{e(title)}" />',
+            f'<meta property="og:description" content="{e(description)}" />' if description else "",
+            f'<meta property="og:url" content="{e(url)}" />',
+            f'<meta property="og:image" content="{e(image)}" />',
+            f'<meta property="og:locale" content="{"ar_AR" if lang == "ar" else "en_US"}" />',
+            '<meta name="twitter:card" content="summary_large_image" />',
+            f'<meta name="twitter:title" content="{e(title)}" />',
+            f'<meta name="twitter:description" content="{e(description)}" />' if description else "",
+            f'<meta name="twitter:image" content="{e(image)}" />',
+        ]
+        html = re.sub(r'<link rel="canonical"[^>]*>\s*', "", html)
+        html = re.sub(r"<html lang=\"[^\"]*\"[^>]*>", f'<html lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}">', html, count=1)
+        html = re.sub(
+            r"<title>[\s\S]*?</title>",
+            lambda _m: f"<title>{e(title)}</title>\n    " + "\n    ".join(t for t in tags if t),
+            html,
+            count=1,
+        )
+    return HttpResponse(html, content_type="text/html; charset=utf-8")

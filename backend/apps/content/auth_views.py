@@ -23,6 +23,7 @@ def ensure_admin_profile(user):
         "memory": {"view": True, "edit": True, "delete": False},
         "archive": {"view": True, "edit": True, "delete": False},
         "jobs": {"view": True, "edit": True, "delete": False},
+        "social": {"view": True, "edit": True, "delete": False},
     }
     profile, _ = AdminProfile.objects.get_or_create(user=user, defaults={
         "role": "super" if user.is_superuser else "sub",

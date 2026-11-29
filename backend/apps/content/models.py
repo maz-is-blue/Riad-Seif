@@ -203,3 +203,21 @@ class Job(models.Model):
     def __str__(self):
         return self.title_en
 
+
+
+class SocialPost(models.Model):
+    """A public Instagram or Facebook post shown on the home page (embedded from its link)."""
+
+    PLATFORM_CHOICES = [("instagram", "Instagram"), ("facebook", "Facebook")]
+
+    platform = models.CharField(max_length=20, choices=PLATFORM_CHOICES)
+    post_url = models.URLField(max_length=500)
+    order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.platform}: {self.post_url}"

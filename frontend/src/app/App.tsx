@@ -10,6 +10,7 @@ import Forum from "./components/pages/Forum";
 import Publications from "./components/pages/Publications";
 import Contact from "./components/pages/Contact";
 import Terms from "./components/pages/Terms";
+import NewsDetail from "./components/pages/NewsDetail";
 import JoinUs from "./components/pages/JoinUs";
 import { content } from "./utils/content";
 import { fetchSiteContent } from "./utils/api";
@@ -117,6 +118,7 @@ function LocalizedApp({ lang, siteContent, onContentUpdate }: {
         <Route path="/contact" component={() => <Contact {...props} />} />
         <Route path="/join-us" component={() => <JoinUs {...props} />} />
         <Route path="/terms" component={() => <Terms {...props} />} />
+        <Route path="/news/:id" component={() => <NewsDetail {...props} />} />
         <Route path="/admin" component={() => <Admin {...props} onContentUpdate={onContentUpdate} />} />
         <Route path="/admin/account" component={() => <AdminAccount lang={lang} />} />
 

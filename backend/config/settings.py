@@ -178,3 +178,9 @@ DEFAULT_FROM_EMAIL = os.getenv(
 # Comma-separated list allowed. If empty, the system falls back to SiteSettings.email.
 CONTACT_NOTIFICATION_EMAIL = os.getenv('CONTACT_NOTIFICATION_EMAIL', '')
 
+
+
+# Built frontend (index.html is served with per-news share tags by /api/news-page/).
+FRONTEND_DIST = os.getenv('FRONTEND_DIST', str(BASE_DIR.parent / 'frontend' / 'dist'))
+# Public origin used in share tags, e.g. https://example.org (falls back to the request host).
+SITE_URL = os.getenv('SITE_URL', '')

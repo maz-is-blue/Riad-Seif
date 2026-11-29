@@ -1,15 +1,17 @@
 import { ArrowRight, ArrowLeft, BookOpen, Users, MessageSquare, Scale, Heart, ShieldCheck, Landmark, Quote, X } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { motion } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { fetchNewsUpdates, type NewsUpdate } from '../../utils/api';
 import RichText from '../RichText';
+import SocialPosts from '../SocialPosts';
 import { unsplashSrcSet } from '../../utils/images';
 
 export default function Home({ lang, content }) {
   const t = content[lang];
   const isRTL = lang === 'ar';
   
+  const [, navigate] = useLocation();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [newsItems, setNewsItems] = useState<NewsUpdate[]>([]);
   const [newsStartIndex, setNewsStartIndex] = useState(0);
@@ -193,6 +195,7 @@ export default function Home({ lang, content }) {
 
   const normalizedNewsCards = newsItems.length
     ? newsItems.map((item) => ({
+        id: item.id as number | undefined,
         type: lang === 'ar' ? item.summary_ar : item.summary_en,
         title: lang === 'ar' ? item.title_ar : item.title_en,
         date: item.published_date,
@@ -201,6 +204,7 @@ export default function Home({ lang, content }) {
         image: item.image_url ?? null,
       }))
     : t.publications.items.map((item) => ({
+        id: undefined as number | undefined,
         type: item.type,
         title: item.title,
         date: item.date,
@@ -500,15 +504,20 @@ export default function Home({ lang, content }) {
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.3 }}
                 className="p-6 hover:shadow-lg transition-all duration-300 cursor-pointer border border-slate-200 hover:border-[#f7c20e]"
-                onClick={() =>
+                onClick={() => {
+                  // Each published news item has its own shareable page.
+                  if (item.id) {
+                    navigate(`/news/${item.id}`);
+                    return;
+                  }
                   setSelectedNews({
                     title: item.title,
                     summary: item.summary,
                     content: item.content,
                     date: item.date,
                     image: item.image,
-                  })
-                }
+                  });
+                }}
               >
                 <div className="text-xs font-semibold text-[#f7c20e] mb-3 uppercase tracking-wide">{item.type}</div>
                 <RichText
@@ -522,6 +531,8 @@ export default function Home({ lang, content }) {
           </div>
         </div>
       </section>
+
+      <SocialPosts lang={lang} />
 
       {selectedNews ? (
         <div

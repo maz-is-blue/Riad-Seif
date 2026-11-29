@@ -525,3 +525,40 @@ export async function adminUpsertJob(token: string, payload: Record<string, any>
 export async function adminDeleteJob(token: string, id: number) {
   return request<void>(`/admin/jobs/${id}/`, { method: "DELETE", headers: authHeaders(token) });
 }
+
+
+export async function fetchNewsById(id: number | string): Promise<NewsUpdate> {
+  return request<NewsUpdate>(`/news/${id}/`);
+}
+
+export type SocialPost = {
+  id: number;
+  platform: "instagram" | "facebook";
+  post_url: string;
+  order: number;
+  is_published: boolean;
+};
+
+export async function fetchSocialPosts(): Promise<SocialPost[]> {
+  const response = await request<SocialPost[] | PaginatedResponse<SocialPost>>("/social-posts/");
+  return normalizeList(response);
+}
+
+export async function adminListSocialPosts(token: string) {
+  const response = await request<SocialPost[] | PaginatedResponse<SocialPost>>(
+    "/admin/social-posts/",
+    { headers: authHeaders(token) },
+  );
+  return normalizeList(response);
+}
+
+export async function adminUpsertSocialPost(token: string, payload: Record<string, any>, id?: number) {
+  const method = id ? "PATCH" : "POST";
+  const path = id ? `/admin/social-posts/${id}/` : "/admin/social-posts/";
+  const body = toFormData(payload);
+  return request<SocialPost>(path, { method, headers: authHeaders(token), body });
+}
+
+export async function adminDeleteSocialPost(token: string, id: number) {
+  return request<void>(`/admin/social-posts/${id}/`, { method: "DELETE", headers: authHeaders(token) });
+}
