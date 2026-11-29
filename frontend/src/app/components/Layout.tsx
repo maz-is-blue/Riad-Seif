@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { SHOW_PUBLICATIONS } from '../config/features';
 import { Menu, X, Mail, Phone, MapPin, Facebook, Linkedin, Instagram, Globe, Youtube } from 'lucide-react';
 import { motion } from "motion/react";
 import { Link, useLocation } from "wouter";
@@ -41,7 +40,7 @@ export default function Layout({ children, lang, setLang, content }) {
     { label: t.nav.founder, href: '/founder' },
     { label: t.nav.center, href: '/center' },
     { label: t.nav.forum, href: '/forum' },
-    ...(SHOW_PUBLICATIONS ? [{ label: t.nav.publications, href: '/publications' }] : []),
+    { label: t.nav.publications, href: '/publications' },
     { label: t.nav.contact, href: '/contact' }
   ];
 
@@ -238,7 +237,7 @@ export default function Layout({ children, lang, setLang, content }) {
             <div>
               <h4 className={`text-white ${t.serif} text-lg mb-6`}>{t.footer.resTitle}</h4>
               <ul className="space-y-3 text-sm">
-                {SHOW_PUBLICATIONS && <li><Link href="/publications"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.publications}</span></Link></li>}
+                <li><Link href="/publications"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.publications}</span></Link></li>
                 <li><Link href="/contact"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{t.nav.contact}</span></Link></li>
                 <li><Link href="/join-us"><span className="hover:text-[#f7c20e] transition-colors cursor-pointer">{lang === 'ar' ? 'انضم إلينا' : 'Join Us'}</span></Link></li>
               </ul>

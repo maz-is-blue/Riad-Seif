@@ -112,11 +112,7 @@ export default function Center({ lang, content }) {
           icon: iconSet[idx % iconSet.length],
         }));
 
-  // The "100%" trainee-satisfaction claim is never rendered, even if present in CMS content.
-  const isRemovedStat = (stat: any) =>
-    `${stat?.value ?? ''}`.trim() === '100%' && /satisf|رضا/i.test(`${stat?.label ?? ''}`);
-
-  const stats = (
+  const stats =
     Array.isArray(t?.center?.stats) && t.center.stats.length > 0
       ? t.center.stats.map((stat: any, idx: number) => ({
           value: stat?.value ?? '',
@@ -126,8 +122,7 @@ export default function Center({ lang, content }) {
       : localeFallback.stats.map((stat, idx) => ({
           ...stat,
           delay: 0.2 + idx * 0.2,
-        }))
-  ).filter((stat) => !isRemovedStat(stat));
+        }));
 
   const trainingPrograms =
     Array.isArray(t?.center?.curriculum?.items) && t.center.curriculum.items.length > 0

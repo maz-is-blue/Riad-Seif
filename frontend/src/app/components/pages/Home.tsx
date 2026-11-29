@@ -4,7 +4,6 @@ import { motion } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { fetchNewsUpdates, type NewsUpdate } from '../../utils/api';
 import RichText from '../RichText';
-import { SHOW_PUBLICATIONS } from '../../config/features';
 import { unsplashSrcSet } from '../../utils/images';
 
 export default function Home({ lang, content }) {
@@ -210,15 +209,13 @@ export default function Home({ lang, content }) {
         image: null,
       }));
 
-  // Stats shown in the About section. Claims that could not be substantiated
-  // (years of work, partner counts) are never rendered, even if present in CMS content.
-  const REMOVED_STAT = /سنوات من العمل|years of work|شريك|شركاء|partners/i;
+  // Stats shown in the About section: CMS values when present, otherwise the defaults below.
   const defaultAboutStats = [
     { value: lang === 'ar' ? '+500' : '500+', label: lang === 'ar' ? 'مستفيد' : 'Beneficiaries' },
     { value: lang === 'ar' ? '+50' : '50+', label: lang === 'ar' ? 'برنامج تدريبي' : 'Training Programs' },
   ];
   const aboutStats = (Array.isArray(aboutFoundationSection?.stats) ? aboutFoundationSection.stats : defaultAboutStats)
-    .filter((stat) => stat && !REMOVED_STAT.test(`${stat.label ?? ''}`) && !/^\+?15\+?$/.test(`${stat.value ?? ''}`.trim()));
+    .filter(Boolean);
 
   const visibleNewsCards = normalizedNewsCards.length <= 3
     ? normalizedNewsCards
@@ -468,14 +465,12 @@ export default function Home({ lang, content }) {
               />
               <RichText as="p" value={t.home.newsSection.subtitle} className="text-slate-600 text-lg" />
             </div>
-            {SHOW_PUBLICATIONS && (
-              <Link href="/publications">
-                <span className={`hidden md:flex items-center gap-2 text-[#1c3944] hover:text-[#f7c20e] transition-colors text-sm font-semibold cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}>
-                  {t.publications.access.title}
-                  {isRTL ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-                </span>
-              </Link>
-            )}
+            <Link href="/publications">
+              <span className={`hidden md:flex items-center gap-2 text-[#1c3944] hover:text-[#f7c20e] transition-colors text-sm font-semibold cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}>
+                {t.publications.access.title}
+                {isRTL ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+              </span>
+            </Link>
           </div>
 
           <div className="mb-4 flex items-center justify-between">
