@@ -333,14 +333,6 @@ export default function Home({ lang, content }) {
         {/* Hero Content */}
         <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-8 flex items-start pt-24 sm:pt-28 lg:pt-40" style={{ height: '92vh' }}>
           <div className="relative w-full lg:w-2/3 xl:w-3/5">
-            {/* Dark gradient behind the slide text only, for readability over bright images */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-x-4 -inset-y-6 rounded-2xl pointer-events-none"
-              style={{
-                background: `linear-gradient(to ${isRTL ? 'left' : 'right'}, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0) 100%)`,
-              }}
-            />
             {slides.map((slide, index) => (
               <motion.div
                 key={index}
