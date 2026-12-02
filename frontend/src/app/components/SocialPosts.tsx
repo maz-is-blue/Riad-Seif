@@ -39,9 +39,10 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-const EMBED_HEIGHT = 560;
+// Instagram embeds are taller (header + square picture + footer) than Facebook ones.
+const EMBED_HEIGHT = { instagram: 700, facebook: 560 } as const;
 
-function PostFrame({ post }: { post: SocialPost }) {
+function PostFrame({ post, lang }: { post: SocialPost; lang: string }) {
   const src = embedUrl(post);
   if (!src) return null;
   return (
@@ -53,15 +54,25 @@ function PostFrame({ post }: { post: SocialPost }) {
         scrolling="no"
         allow="encrypted-media; clipboard-write"
         allowFullScreen
-        style={{ width: '100%', height: EMBED_HEIGHT, border: 0, display: 'block' }}
+        style={{ width: '100%', height: EMBED_HEIGHT[post.platform], border: 0, display: 'block' }}
       />
+      {post.platform === 'facebook' ? (
+        <a
+          href={post.post_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-center text-sm font-semibold text-[#1c3944] hover:text-[#b8920b] py-3 border-t border-slate-200"
+        >
+          {lang === 'ar' ? 'عرض على فيسبوك' : 'View on Facebook'}
+        </a>
+      ) : null}
     </div>
   );
 }
 
 // Up to three posts (fewer on small screens) are shown side by side. With more posts than fit,
 // the row slides continuously from left to right, looping without a jump. It pauses on hover.
-function PostRow({ posts }: { posts: SocialPost[] }) {
+function PostRow({ posts, lang }: { posts: SocialPost[]; lang: string }) {
   const visible = useVisibleCount();
   const reducedMotion = usePrefersReducedMotion();
   const n = posts.length;
@@ -95,9 +106,11 @@ function PostRow({ posts }: { posts: SocialPost[] }) {
 
   if (!sliding) {
     return (
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-wrap justify-center gap-6">
         {posts.map((post) => (
-          <PostFrame key={post.id} post={post} />
+          <div key={post.id} className="w-full max-w-[480px] md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
+            <PostFrame post={post} lang={lang} />
+          </div>
         ))}
       </div>
     );
@@ -124,7 +137,7 @@ function PostRow({ posts }: { posts: SocialPost[] }) {
       >
         {items.map((post, index) => (
           <div key={`${post.id}-${index}`} style={{ width: `${slideWidth}%`, padding: '0 12px' }}>
-            <PostFrame post={post} />
+            <PostFrame post={post} lang={lang} />
           </div>
         ))}
       </div>
@@ -138,7 +151,7 @@ const PLATFORM_TITLE = {
 } as const;
 
 // Home-page section. Hidden entirely until at least one post has been published in the dashboard.
-export default function SocialPosts({ lang }) {
+export default function SocialPosts({ lang, serif = '' }: { lang: string; serif?: string }) {
   const isRTL = lang === 'ar';
   const [posts, setPosts] = useState<SocialPost[]>([]);
 
@@ -165,13 +178,13 @@ export default function SocialPosts({ lang }) {
   return (
     <section className="py-20 lg:py-24 bg-slate-50" dir={isRTL ? 'rtl' : 'ltr'}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
-        <h2 className="text-3xl lg:text-4xl font-serif font-bold text-[#1c3944]">
+        <h2 className={`text-3xl lg:text-4xl ${serif} font-bold text-[#1c3944]`}>
           {isRTL ? 'وسائل التواصل الاجتماعي' : 'Social Media'}
         </h2>
         {groups.map((group) => (
           <div key={group.platform}>
-            <h3 className="text-xl font-semibold text-[#1c3944] mb-6">{PLATFORM_TITLE[group.platform][lang]}</h3>
-            <PostRow posts={group.items} />
+            <h3 className={`text-xl ${serif} font-bold text-[#1c3944] mb-6`}>{PLATFORM_TITLE[group.platform][lang]}</h3>
+            <PostRow posts={group.items} lang={lang} />
           </div>
         ))}
       </div>

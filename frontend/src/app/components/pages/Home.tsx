@@ -532,7 +532,7 @@ export default function Home({ lang, content }) {
         </div>
       </section>
 
-      <SocialPosts lang={lang} />
+      <SocialPosts lang={lang} serif={t.serif} />
 
       {selectedNews ? (
         <div

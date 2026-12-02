@@ -9,8 +9,10 @@ import { SITE_URL, BASE_PATH } from '../../seo/site';
 
 // One news item on its own page: /ar/news/<id> and /en/news/<id>. The address can be copied
 // and shared; opening it shows this item directly.
-export default function NewsDetail({ lang }) {
+export default function NewsDetail({ lang, content }) {
   const isRTL = lang === 'ar';
+  // Same heading font as the rest of the site (Cairo for Arabic).
+  const serif = content?.[lang]?.serif ?? '';
   const [, params] = useRoute('/news/:id');
   const id = params?.id ?? '';
   const [item, setItem] = useState<NewsUpdate | null>(null);
@@ -89,7 +91,7 @@ export default function NewsDetail({ lang }) {
           </span>
         </Link>
 
-        <h1 className="text-3xl lg:text-4xl font-serif font-bold text-[#1c3944] leading-snug mb-4">{title}</h1>
+        <h1 className={`text-3xl lg:text-4xl ${serif} font-bold text-[#1c3944] leading-snug mb-4`}>{title}</h1>
 
         <div className="flex flex-wrap items-center gap-4 mb-8">
           {item.published_date ? <div className="text-sm text-slate-500">{item.published_date}</div> : null}
