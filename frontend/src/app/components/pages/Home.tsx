@@ -532,8 +532,6 @@ export default function Home({ lang, content }) {
         </div>
       </section>
 
-      <SocialPosts lang={lang} serif={t.serif} />
-
       {selectedNews ? (
         <div
           className="fixed inset-0 z-[70] bg-black/55 flex items-center justify-center px-4"
@@ -952,6 +950,8 @@ export default function Home({ lang, content }) {
           </motion.div>
         </div>
       </section>
+
+      <SocialPosts lang={lang} serif={t.serif} />
     </>
   );
 }

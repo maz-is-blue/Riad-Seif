@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { fetchSocialPosts, type SocialPost } from '../utils/api';
 
 // Embed address for a post link. Instagram and Facebook both provide public embed pages, so the
@@ -176,16 +177,28 @@ export default function SocialPosts({ lang, serif = '' }: { lang: string; serif?
   if (groups.length === 0) return null;
 
   return (
-    <section className="py-20 lg:py-24 bg-slate-50" dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
-        <h2 className={`text-3xl lg:text-4xl ${serif} font-bold text-[#1c3944]`}>
+    <section className="py-12 lg:py-16 bg-slate-50 overflow-hidden" dir={isRTL ? 'rtl' : 'ltr'}>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-8">
+        <motion.h2
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.7 }}
+          className={`text-3xl lg:text-4xl ${serif} font-bold text-[#1c3944]`}
+        >
           {isRTL ? 'وسائل التواصل الاجتماعي' : 'Social Media'}
-        </h2>
-        {groups.map((group) => (
-          <div key={group.platform}>
-            <h3 className={`text-xl ${serif} font-bold text-[#1c3944] mb-6`}>{PLATFORM_TITLE[group.platform][lang]}</h3>
+        </motion.h2>
+        {groups.map((group, index) => (
+          <motion.div
+            key={group.platform}
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.8, delay: index * 0.15 }}
+          >
+            <h3 className={`text-xl ${serif} font-bold text-[#1c3944] mb-4`}>{PLATFORM_TITLE[group.platform][lang]}</h3>
             <PostRow posts={group.items} lang={lang} />
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>
